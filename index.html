@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Армянский с нуля</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    :root {
+      --bg: #121212; --card: #1e1e1e; --card-hover: #282828;
+      --text: #ffffff; --text-muted: #9e9e9e; --accent: #f59e0b;
+      --blue: #2563eb; --green: #16a34a; --red: #dc2626;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background-color: var(--bg); color: var(--text); padding: 16px 16px 40px; max-width: 500px; margin: 0 auto; user-select: none; }
+    h1 { font-size: 22px; font-weight: 700; margin-bottom: 14px; }
+    h2 { font-size: 20px; font-weight: 700; margin: 22px 0 12px; }
+    .top-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .action-card { padding: 16px 14px; border-radius: 14px; font-weight: 600; font-size: 15px; display: flex; align-items: center; gap: 10px; cursor: pointer; border: none; color: white; text-align: left; }
+    .bg-blue { background: linear-gradient(135deg, #1e3a8a, #1d4ed8); }
+    .bg-purple { background: linear-gradient(135deg, #4c1d95, #6d28d9); }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab { padding: 8px 16px; border-radius: 20px; background: var(--card); color: var(--text); font-size: 14px; font-weight: 600; border: none; cursor: pointer; }
+    .tab.active { background: #ffffff; color: #000000; }
+    .lesson-list { display: flex; flex-direction: column; gap: 10px; }
+    .lesson-item { background: var(--card); border-radius: 16px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+    .lesson-left { display: flex; align-items: center; gap: 14px; }
+    .letter-badge { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; color: var(--accent); flex-shrink: 0; }
+    .lesson-title { font-size: 14px; color: var(--text-muted); margin-bottom: 3px; }
+    .lesson-sub { font-size: 16px; font-weight: 600; color: var(--text); }
+    .lesson-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    .progress-pill { background: rgba(245, 158, 11, 0.18); color: var(--accent); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; }
+    .progress-pill.done { background: rgba(22, 163, 74, 0.2); color: #4ade80; }
+    .screen { display: none; }
+    .screen.active { display: block; }
+    .topbar { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .back-btn { background: transparent; border: none; color: white; font-size: 16px; font-weight: 600; cursor: pointer; padding: 6px 0; }
+    .progress-bar-wrap { width: 100%; height: 6px; background: #2a2a2a; border-radius: 6px; overflow: hidden; margin-bottom: 22px; }
+    .progress-bar-fill { height: 100%; background: #22c55e; width: 0%; transition: width 0.3s; }
+    .center-box { text-align: center; padding: 10px 0; }
+    .big-armenian { font-size: 84px; font-weight: 700; color: #ffffff; margin: 24px 0 16px; letter-spacing: 6px; }
+    .sound-hint { font-size: 18px; color: #e5e5e5; margin-bottom: 32px; }
+    .play-circle { width: 76px; height: 76px; border-radius: 50%; background: #3b82f6; border: none; color: white; font-size: 30px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 0 24px rgba(59, 130, 246, 0.45); transition: transform 0.1s; }
+    .play-circle:active { transform: scale(0.93); }
+    .step-title { text-align: center; font-size: 19px; font-weight: 600; line-height: 1.4; margin-bottom: 16px; }
+    .target-sound-big { text-align: center; font-size: 32px; font-weight: 700; margin: 10px 0 22px; }
+    .alphabet-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+    .alpha-btn { background: var(--card); border: 1.5px solid #2c2c2c; color: #d4d4d4; padding: 14px 2px; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; text-align: center; }
+    .quiz-word { text-align: center; font-size: 36px; font-weight: 700; margin: 24px 0 28px; letter-spacing: 2px; }
+    .arm-highlight { color: var(--accent); }
+    .text-input { width: 100%; background: var(--card); border: 2px solid #333; border-radius: 14px; padding: 16px; color: white; font-size: 18px; outline: none; margin-bottom: 14px; }
+    .text-input:focus { border-color: #3b82f6; }
+    .grid-2x2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 32px; }
+    .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; }
+    .choice-btn { background: var(--card); border: 2px solid #2c2c2c; color: #60a5fa; padding: 18px 12px; border-radius: 14px; font-size: 20px; font-weight: 600; cursor: pointer; text-align: center; }
+    .choice-btn.selected { border-color: #3b82f6; background: rgba(59, 130, 246, 0.18); }
+    .correct { border-color: #22c55e !important; background: rgba(34, 197, 94, 0.15) !important; color: #4ade80 !important; }
+    .wrong { border-color: #ef4444 !important; background: rgba(239, 68, 68, 0.15) !important; color: #f87171 !important; }
+    .canvas-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; margin: 10px 0; }
+    canvas.trace-pad { background: #181818; border-radius: 18px; touch-action: none; cursor: crosshair; }
+    .story-card { background: var(--card); border-radius: 18px; padding: 20px; margin-bottom: 18px; }
+    .story-text { font-size: 19px; line-height: 1.65; }
+    .primary-btn { width: 100%; background: #2563eb; color: white; border: none; padding: 16px; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 24px; }
+    .primary-btn:disabled { background: #1e3a5f; color: #7c9cc4; cursor: not-allowed; }
+    .placeholder-box { background: var(--card); border-radius: 16px; padding: 20px; color: var(--text-muted); font-size: 15px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+    <div id="home-screen" class="screen active">
+    <h1>Слова и тренажёр</h1>
+    <div class="top-grid">
+      <button class="action-card bg-blue" onclick="startGlobalQuiz()">
+        <span>🗂️</span>
+        <div>Повтор слов<br><small style="font-weight:400;opacity:0.8">Пройденные буквы</small></div>
+      </button>
+      <button class="action-card bg-purple" onclick="startGlobalQuiz()">
+        <span>❓</span>
+        <div>Режим квиз<br><small style="font-weight:400;opacity:0.8">Быстрый тест</small></div>
+      </button>
+    </div>
+
+    <h2>Уроки</h2>
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('alphabet', this)">Алфавит</button>
+      <button class="tab" onclick="switchTab('reading', this)">Чтение</button>
+      <button class="tab" onclick="switchTab('grammar', this)">Грамматика</button>
+    </div>
+    <div id="tab-alphabet" class="lesson-list"></div>
+    <div id="tab-reading" class="placeholder-box" style="display:none;">
+      <b>Раздел «Чтение»</b><br><br>
+      Живые ереванские диалоги с разбором фраз.
+    </div>
+    <div id="tab-grammar" class="placeholder-box" style="display:none;">
+      <b>Раздел «Грамматика»</b><br><br>
+      Короткие правила (глагол «быть», отрицание, вопросы, счёт).
+    </div>
+  </div>
+
+  <div id="lesson-screen" class="screen">
+    <div class="topbar">
+      <button class="back-btn" onclick="goHome()">← Назад</button>
+    </div>
+    <div class="progress-bar-wrap"><div id="lesson-progress" class="progress-bar-fill"></div></div>
+    <div id="lesson-content"></div>
+  </div>
+
+  <script>
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
+
+    const FULL_ALPHABET = [
+      'Ա ա', 'Բ բ', 'Գ գ', 'Դ դ', 'Ե ե', 'Զ զ',
+      'Է է', 'Ը ը', 'Թ թ', 'Ժ ժ', 'Ի ի', 'Լ լ',
+      'Խ խ', 'Ծ ծ', 'Կ կ', 'Հ հ', 'Ձ ձ', 'Ղ ղ',
+      'Ճ ճ', 'Մ մ', 'Յ յ', 'Ն ն', 'Շ շ', 'Ո ո',
+      'Չ չ', 'Պ պ', 'Ջ ջ', 'Ռ ռ', 'Ս ս', 'Վ վ',
+      'Տ տ', 'Ր ր', 'Ց ց', 'Ու ու', 'Փ փ', 'Ք ք',
+      'և', 'Օ օ', 'Ֆ ֆ'
+    ];
+
+    function makeHybrid(text, knownMap) {
+      return text.split('').map(ch => knownMap[ch] ? `<span class="arm-highlight">${knownMap[ch]}</span>` : ch).join('');
+    }
+
+    const LESSONS = [
+      {
+        id: 'l1', badge: 'ան', title: 'Урок алфавита 1', subtitle: 'Буквы Ա ա и Ն ն',
+        stages: [
+          { letter: { char: 'Ա ա', upper: 'Ա', lower: 'ա', soundLabel: 'А', hint: 'Звук «А», как в слове «атлас»', speak: 'аа' }, map: { 'а': 'ա', 'А': 'Ա' }, words: ['лампа', 'трава', 'каша'] },
+          { letter: { char: 'Ն ն', upper: 'Ն', lower: 'ն', soundLabel: 'Н', hint: 'Звук «Н», как в слове «нос»', speak: 'нэ' }, map: { 'а': 'ա', 'А': 'Ա', 'н': 'ն', 'Н': 'Ն' }, words: ['банан', 'машина', 'стакан'] }
+        ],
+        audioQuizzes: [{ target: 'Ա ա', speak: 'аа', options: ['Ժ ժ', 'Ն ն', 'Ա ա', 'Ը ը'] }, { target: 'Ն ն', speak: 'нэ', options: ['Ժ ժ', 'Ն ն', 'Ա ա', 'Ը ը'] }],
+        matchPairs: [{ arm: 'Ն ն', ru: 'Н' }, { arm: 'Ա ա', ru: 'А' }],
+        finalMap: { 'а': 'ա', 'А': 'Ա', 'н': 'ն', 'Н': 'Ն' },
+        storyTitle: 'Мини-рассказ: Утро', storyRaw: 'На столе стоял стакан сока и спелый банан. За окном зеленела трава, а у дома стояла красная машина.'
+      },
+      {
+        id: 'l2', badge: 'եր', title: 'Урок алфавита 2', subtitle: 'Буквы Ե ե и Ր ր',
+        stages: [
+          { letter: { char: 'Ե ե', upper: 'Ե', lower: 'ե', soundLabel: 'Е', hint: 'Звук «Е / ЙЭ», как в слове «Ереван»', speak: 'е' }, map: { 'а': 'ա', 'А': 'Ա', 'н': 'ն', 'Н': 'Ն', 'е': 'ե', 'Е': 'Ե' }, words: ['стена', 'пена', 'смена'] },
+          { letter: { char: 'Ր ր', upper: 'Ր', lower: 'ր', soundLabel: 'Р', hint: 'Звук «Р», как в слове «река»', speak: 'ра' }, map: { 'а': 'ա', 'А': 'Ա', 'н': 'ն', 'Н': 'Ն', 'е': 'ե', 'Е': 'Ե', 'р': 'ր', 'Р': 'Ր' }, words: ['ракета', 'карета', 'арена'] }
+        ],
+        audioQuizzes: [{ target: 'Ե ե', speak: 'е', options: ['Ե ե', 'Ր ր', 'Ն ն', 'Ա ա'] }, { target: 'Ր ր', speak: 'ра', options: ['Ե ե', 'Ր ր', 'Ն ն', 'Ա ա'] }],
+        matchPairs: [{ arm: 'Ե ե', ru: 'Е' }, { arm: 'Ր ր', ru: 'Р' }, { arm: 'Ն ն', ru: 'Н' }],
+        finalMap: { 'а': 'ա', 'А': 'Ա', 'н': 'ն', 'Н': 'Ն', 'е': 'ե', 'Е': 'Ե', 'р': 'ր', 'Р': 'Ր' },
+        storyTitle: 'Мини-рассказ: Дорога', storyRaw: 'Ранним утром по дороге ехала быстрая машина. Впереди виднелась высокая стена, а в небе летела ракета.'
+      },
+      {
+        id: 'l3', badge: 'իմ', title: 'Урок алфавита 3', subtitle: 'Буквы Ի ի и Մ մ',
+        stages: [
+          { letter: { char: 'Ի ի', upper: 'Ի', lower: 'ի', soundLabel: 'И', hint: 'Звук «И», как в слове «мир»', speak: 'и' }, map: { 'а': 'ա', 'А': 'Ա', 'н': 'ն', 'Н': 'Ն', 'е': 'ե', 'Е': 'Ե', 'р': 'ր', 'Р': 'Ր', 'и': 'ի', 'И': 'Ի' }, words: ['картина', 'тишина', 'витрина'] },
+          { letter: { char: 'Մ մ', upper: 'Մ', lower: 'մ', soundLabel: 'М', hint: 'Звук «М», как в слове «мама»', speak: 'ма' }, map: { 'а': 'ա', 'А': 'Ա', 'н': 'ն', 'Н': 'Ն', 'е': 'ե', 'Е': 'Ե', 'р': 'ր', 'Р': 'Ր', 'и': 'ի', 'И': 'Ի', 'м': 'մ', 'М': 'Մ' }, words: ['мама', 'малина', 'мир'] }
+        ],
+        audioQuizzes: [{ target: 'Ի ի', speak: 'и', options: ['Ի ի', 'Մ մ', 'Ր ր', 'Ե ե'] }, { target: 'Մ մ', speak: 'ма', options: ['Ի ի', 'Մ մ', 'Ր ր', 'Ե ե'] }],
+        matchPairs: [{ arm: 'Ի ի', ru: 'И' }, { arm: 'Մ մ', ru: 'М' }, { arm: 'Ր ր', ru: 'Р' }],
+        finalMap: { 'а': 'ա', 'А': 'Ա', 'н': 'ն', 'Н': 'Ն', 'е': 'ե', 'Е': 'Ե', 'р': 'ր', 'Р': 'Ր', 'и': 'ի', 'И': 'Ի', 'м': 'մ', 'М': 'Մ' },
+        storyTitle: 'Мини-рассказ: В парке', storyRaw: 'Мама купила сладкую малину. В тихом парке царил мир, а на стене галереи висела красивая картина.'
+      },
+      {
+        id: 'l4', badge: 'ուս', title: 'Урок алфавита 4', subtitle: 'Буквы Ու ու и Ս ս',
+        stages: [
+          { letter: { char: 'Ու ու', upper: 'Ու', lower: 'ու', soundLabel: 'У', hint: 'Звук «У», как в слове «утка»', speak: 'уу' }, map: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'У': 'Ու' }, words: ['луна', 'рука', 'мука'] },
+          { letter: { char: 'Ս ս', upper: 'Ս', lower: 'ս', soundLabel: 'С', hint: 'Звук «С», как в слове «сок»', speak: 'са' }, map: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'У': 'Ու', 'с': 'ս', 'С': 'Ս' }, words: ['сумма', 'сауна', 'минус'] }
+        ],
+        audioQuizzes: [{ target: 'Ու ու', speak: 'уу', options: ['Ու ու', 'Ս ս', 'Մ մ', 'Ի ի'] }, { target: 'Ս ս', speak: 'са', options: ['Ու ու', 'Ս ս', 'Մ մ', 'Ի ի'] }],
+        matchPairs: [{ arm: 'Ու ու', ru: 'У' }, { arm: 'Ս ս', ru: 'С' }, { arm: 'Մ մ', ru: 'М' }],
+        finalMap: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'У': 'Ու', 'с': 'ս', 'С': 'Ս' },
+        storyTitle: 'Мини-рассказ: Вечер', storyRaw: 'На небе светила яркая луна. В сауне пахло свежей травой, а на столе стоял стакан с водой.'
+      },
+      {
+        id: 'l5', badge: 'տո', title: 'Урок алфавита 5', subtitle: 'Буквы Տ տ и Ո ո',
+        stages: [
+          { letter: { char: 'Տ տ', upper: 'Տ', lower: 'տ', soundLabel: 'Т', hint: 'Звук «Т», как в слове «танк»', speak: 'та' }, map: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'Т': 'Տ' }, words: ['старт', 'туман', 'карта'] },
+          { letter: { char: 'Ո ո', upper: 'Ո', lower: 'ո', soundLabel: 'О', hint: 'Звук «О» в середине слова (в начале слова — «ВО»)', speak: 'оо' }, map: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'Т': 'Տ', 'о': 'ո', 'О': 'Ո' }, words: ['торт', 'мотор', 'спорт'] }
+        ],
+        audioQuizzes: [{ target: 'Տ տ', speak: 'та', options: ['Տ տ', 'Ո ո', 'Ս ս', 'Ր ր'] }, { target: 'Ո ո', speak: 'оо', options: ['Տ տ', 'Ո ո', 'Ս ս', 'Ր ր'] }],
+        matchPairs: [{ arm: 'Տ տ', ru: 'Т' }, { arm: 'Ո ո', ru: 'О' }, { arm: 'Ս ս', ru: 'С' }],
+        finalMap: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'Т': 'Տ', 'о': 'ո', 'О': 'Ո' },
+        storyTitle: 'Мини-рассказ: Поездка', storyRaw: 'Мотор машины ровно гудел на старте. На столе лежал сладкий торт и бумажная карта города.'
+      },
+      {
+        id: 'l6', badge: 'կպ', title: 'Урок алфавита 6', subtitle: 'Буквы Կ կ и Պ պ',
+        stages: [
+          { letter: { char: 'Կ կ', upper: 'Կ', lower: 'կ', soundLabel: 'К', hint: 'Звук «К», как в слове «кино»', speak: 'ка' }, map: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'о': 'ո', 'к': 'կ', 'К': 'Կ' }, words: ['кино', 'какао', 'океан'] },
+          { letter: { char: 'Պ պ', upper: 'Պ', lower: 'պ', soundLabel: 'П', hint: 'Звук «П», как в слове «парк»', speak: 'па' }, map: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'о': 'ո', 'к': 'կ', 'К': 'Կ', 'п': 'պ', 'П': 'Պ' }, words: ['парк', 'суп', 'капитан'] }
+        ],
+        audioQuizzes: [{ target: 'Կ կ', speak: 'ка', options: ['Կ կ', 'Պ պ', 'Տ տ', 'Ո ո'] }, { target: 'Պ պ', speak: 'па', options: ['Կ կ', 'Պ պ', 'Տ տ', 'Ո ո'] }],
+        matchPairs: [{ arm: 'Կ կ', ru: 'К' }, { arm: 'Պ պ', ru: 'П' }, { arm: 'Տ տ', ru: 'Т' }],
+        finalMap: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'о': 'ո', 'к': 'կ', 'К': 'Կ', 'п': 'պ', 'П': 'Պ' },
+        storyTitle: 'Мини-рассказ: Выходной', storyRaw: 'Капитан гулял по парку, пил горячее какао, а вечером пошёл в кино на новый фильм.'
+      },
+      {
+        id: 'l7', badge: 'լբ', title: 'Урок алфавита 7', subtitle: 'Буквы Լ լ и Բ բ',
+        stages: [
+          { letter: { char: 'Լ լ', upper: 'Լ', lower: 'լ', soundLabel: 'Л', hint: 'Звук «Л», как в слове «лампа»', speak: 'ла' }, map: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'о': 'ո', 'к': 'կ', 'п': 'պ', 'л': 'լ', 'Л': 'Լ' }, words: ['лампа', 'стол', 'пилот'] },
+          { letter: { char: 'Բ բ', upper: 'Բ', lower: 'բ', soundLabel: 'Б', hint: 'Звук «Б», как в слове «банк»', speak: 'ба' }, map: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'о': 'ո', 'к': 'կ', 'п': 'պ', 'л': 'լ', 'Л': 'Լ', 'б': 'բ', 'Б': 'Բ' }, words: ['банк', 'батон', 'балкон'] }
+        ],
+        audioQuizzes: [{ target: 'Լ լ', speak: 'ла', options: ['Լ լ', 'Բ բ', 'Կ կ', 'Պ պ'] }, { target: 'Բ բ', speak: 'ба', options: ['Լ լ', 'Բ բ', 'Կ կ', 'Պ պ'] }],
+        matchPairs: [{ arm: 'Լ լ', ru: 'Л' }, { arm: 'Բ բ', ru: 'Б' }, { arm: 'Պ պ', ru: 'П' }],
+        finalMap: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'о': 'ո', 'к': 'կ', 'п': 'պ', 'л': 'լ', 'Л': 'Լ', 'б': 'բ', 'Б': 'Բ' },
+        storyTitle: 'Мини-рассказ: Балкон', storyRaw: 'Пилот вышел на балкон, включил лампу и положил на стол свежий батон и спелый банан.'
+      },
+      {
+        id: 'l8', badge: 'գդ', title: 'Урок алфавита 8', subtitle: 'Буквы Գ գ и Դ դ',
+        stages: [
+          { letter: { char: 'Գ գ', upper: 'Գ', lower: 'գ', soundLabel: 'Г', hint: 'Звук «Г», как в слове «город»', speak: 'га' }, map: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'о': 'ո', 'к': 'կ', 'п': 'պ', 'л': 'լ', 'б': 'բ', 'г': 'գ', 'Г': 'Գ' }, words: ['гора', 'игра', 'грунт'] },
+          { letter: { char: 'Դ դ', upper: 'Դ', lower: 'դ', soundLabel: 'Д', hint: 'Звук «Д», как в слове «дом»', speak: 'да' }, map: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'о': 'ո', 'к': 'կ', 'п': 'պ', 'л': 'լ', 'б': 'բ', 'г': 'գ', 'Г': 'Գ', 'д': 'դ', 'Դ': 'Դ' }, words: ['дом', 'дорога', 'сад'] }
+        ],
+        audioQuizzes: [{ target: 'Գ գ', speak: 'га', options: ['Գ գ', 'Դ դ', 'Լ լ', 'Բ բ'] }, { target: 'Դ դ', speak: 'да', options: ['Գ գ', 'Դ դ', 'Լ լ', 'Բ բ'] }],
+        matchPairs: [{ arm: 'Գ գ', ru: 'Г' }, { arm: 'Դ դ', ru: 'Д' }, { arm: 'Բ բ', ru: 'Б' }],
+        finalMap: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'о': 'ո', 'к': 'կ', 'п': 'պ', 'л': 'լ', 'б': 'բ', 'г': 'գ', 'Г': 'Գ', 'д': 'դ', 'Դ': 'Դ' },
+        storyTitle: 'Мини-рассказ: Дом у горы', storyRaw: 'Дорога вела прямо в сад, где стоял красивый дом. Рядом поднималась высокая гора, а в саду шла весёлая игра.'
+      },
+      {
+        id: 'l9', badge: 'զվ', title: 'Урок алфавита 9', subtitle: 'Буквы Զ զ и Վ վ',
+        stages: [
+          { letter: { char: 'Զ զ', upper: 'Զ', lower: 'զ', soundLabel: 'З', hint: 'Звук «З», как в слове «замок»', speak: 'за' }, map: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'о': 'ո', 'к': 'կ', 'п': 'պ', 'л': 'լ', 'б': 'բ', 'г': 'գ', 'д': 'դ', 'з': 'զ', 'З': 'Զ' }, words: ['зима', 'арбуз', 'замок'] },
+          { letter: { char: 'Վ վ', upper: 'Վ', lower: 'վ', soundLabel: 'В', hint: 'Звук «В», как в слове «вода»', speak: 'ва' }, map: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'о': 'ո', 'к': 'կ', 'п': 'պ', 'л': 'լ', 'б': 'բ', 'г': 'գ', 'д': 'դ', 'з': 'զ', 'З': 'Զ', 'в': 'վ', 'В': 'Վ' }, words: ['вода', 'весна', 'вагон'] }
+        ],
+        audioQuizzes: [{ target: 'Զ զ', speak: 'за', options: ['Զ զ', 'Վ վ', 'Գ գ', 'Դ դ'] }, { target: 'Վ վ', speak: 'ва', options: ['Զ զ', 'Վ վ', 'Գ գ', 'Դ դ'] }],
+        matchPairs: [{ arm: 'Զ զ', ru: 'З' }, { arm: 'Վ վ', ru: 'В' }, { arm: 'Դ դ', ru: 'Д' }],
+        finalMap: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'о': 'ո', 'к': 'կ', 'п': 'պ', 'л': 'լ', 'б': 'բ', 'г': 'գ', 'д': 'դ', 'з': 'զ', 'З': 'Զ', 'в': 'վ', 'В': 'Վ' },
+        storyTitle: 'Мини-рассказ: Весна', storyRaw: 'Зима закончилась и наступила весна. В вагоне поезда пили холодную воду и ели сладкий арбуз.'
+      },
+      {
+        id: 'l10', badge: 'հյ', title: 'Урок алфавита 10', subtitle: 'Буквы Հ հ и Յ յ',
+        stages: [
+          { letter: { char: 'Հ հ', upper: 'Հ', lower: 'հ', soundLabel: 'Х (выдох)', hint: 'Мягкий звук «Х» на выдохе (как английское H)', speak: 'ха' }, map: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'о': 'ո', 'к': 'կ', 'п': 'պ', 'л': 'լ', 'б': 'բ', 'г': 'գ', 'д': 'դ', 'з': 'զ', 'в': 'վ', 'х': 'հ', 'Х': 'Հ' }, words: ['сахар', 'воздух', 'поход'] },
+          { letter: { char: 'Յ յ', upper: 'Յ', lower: 'յ', soundLabel: 'Й', hint: 'Звук «Й», как в слове «чай»', speak: 'йа' }, map: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'о': 'ո', 'к': 'կ', 'п': 'պ', 'л': 'լ', 'б': 'բ', 'г': 'գ', 'д': 'դ', 'з': 'զ', 'в': 'վ', 'х': 'հ', 'Х': 'Հ', 'й': 'յ', 'Й': 'Յ' }, words: ['май', 'музей', 'трамвай'] }
+        ],
+        audioQuizzes: [{ target: 'Հ հ', speak: 'ха', options: ['Հ հ', 'Յ յ', 'Զ զ', 'Վ վ'] }, { target: 'Յ յ', speak: 'йа', options: ['Հ հ', 'Յ յ', 'Զ զ', 'Վ վ'] }],
+        matchPairs: [{ arm: 'Հ հ', ru: 'Х (выдох)' }, { arm: 'Յ յ', ru: 'Й' }, { arm: 'Վ վ', ru: 'В' }],
+        finalMap: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'о': 'ո', 'к': 'կ', 'п': 'պ', 'л': 'լ', 'б': 'բ', 'г': 'գ', 'д': 'դ', 'з': 'զ', 'в': 'վ', 'х': 'հ', 'Х': 'Հ', 'й': 'յ', 'Й': 'Յ' },
+        storyTitle: 'Мини-рассказ: Музей', storyRaw: 'В мае трамвай ехал прямо в музей. Воздух был свежий, а в кафе подавали вкусный чай с сахаром.'
+      },
+      {
+        id: 'l11', badge: 'շժ', title: 'Урок алфавита 11', subtitle: 'Буквы Շ շ и Ժ ժ',
+        stages: [
+          { letter: { char: 'Շ շ', upper: 'Շ', lower: 'շ', soundLabel: 'Ш', hint: 'Звук «Ш», как в слове «шар»', speak: 'ша' }, map: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'о': 'ո', 'к': 'կ', 'п': 'պ', 'л': 'լ', 'б': 'բ', 'г': 'գ', 'д': 'դ', 'з': 'զ', 'в': 'վ', 'х': 'հ', 'й': 'յ', 'ш': 'շ', 'Ш': 'Շ' }, words: ['шар', 'школа', 'каша'] },
+          { letter: { char: 'Ժ ժ', upper: 'Ժ', lower: 'ժ', soundLabel: 'Ж', hint: 'Звук «Ж», как в слове «жук»', speak: 'жа' }, map: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'о': 'ո', 'к': 'կ', 'п': 'պ', 'л': 'լ', 'б': 'բ', 'г': 'գ', 'д': 'դ', 'з': 'զ', 'в': 'վ', 'х': 'հ', 'й': 'յ', 'ш': 'շ', 'Ш': 'Շ', 'ж': 'ժ', 'Ժ': 'Ժ' }, words: ['журнал', 'багаж', 'гараж'] }
+        ],
+        audioQuizzes: [{ target: 'Շ շ', speak: 'ша', options: ['Շ շ', 'Ժ ժ', 'Հ հ', 'Յ յ'] }, { target: 'Ժ ժ', speak: 'жа', options: ['Շ շ', 'Ժ ժ', 'Հ հ', 'Յ յ'] }],
+        matchPairs: [{ arm: 'Շ շ', ru: 'Ш' }, { arm: 'Ժ ժ', ru: 'Ж' }, { arm: 'Յ յ', ru: 'Й' }],
+        finalMap: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'о': 'ո', 'к': 'կ', 'п': 'պ', 'л': 'լ', 'б': 'բ', 'г': 'գ', 'д': 'դ', 'з': 'զ', 'в': 'վ', 'х': 'հ', 'й': 'յ', 'ш': 'շ', 'Ш': 'Շ', 'ж': 'ժ', 'Ժ': 'Ժ' },
+        storyTitle: 'Мини-рассказ: Гараж', storyRaw: 'В гараже лежал интересный журнал и старый багаж. Рядом со школой в небо летел красный воздушный шар.'
+      },
+      {
+        id: 'l12', badge: 'չջ', title: 'Урок алфавита 12', subtitle: 'Буквы Չ չ и Ջ ջ',
+        stages: [
+          { letter: { char: 'Չ չ', upper: 'Չ', lower: 'չ', soundLabel: 'Ч', hint: 'Звук «Ч», как в слове «чай»', speak: 'ча' }, map: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'о': 'ո', 'к': 'կ', 'п': 'պ', 'л': 'լ', 'б': 'բ', 'г': 'գ', 'д': 'դ', 'з': 'զ', 'в': 'վ', 'х': 'հ', 'й': 'յ', 'ш': 'շ', 'ж': 'ժ', 'ч': 'չ', 'Չ': 'Չ' }, words: ['чай', 'почта', 'вечер'] },
+          { letter: { char: 'Ջ ջ', upper: 'Ջ', lower: 'ջ', soundLabel: 'ДЖ', hint: 'Звук «ДЖ», как в слове «джип»', speak: 'джа' }, map: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'о': 'ո', 'к': 'կ', 'п': 'պ', 'л': 'լ', 'б': 'բ', 'г': 'գ', 'д': 'դ', 'з': 'զ', 'в': 'վ', 'х': 'հ', 'й': 'յ', 'ш': 'շ', 'ж': 'ժ', 'ч': 'չ', 'Չ': 'Չ' }, words: ['дача', 'ключ', 'час'] }
+        ],
+        audioQuizzes: [{ target: 'Չ չ', speak: 'ча', options: ['Չ չ', 'Ջ ջ', 'Շ շ', 'Ժ ժ'] }, { target: 'Ջ ջ', speak: 'джа', options: ['Չ չ', 'Ջ ջ', 'Շ շ', 'Ժ ժ'] }],
+        matchPairs: [{ arm: 'Չ չ', ru: 'Ч' }, { arm: 'Ջ ջ', ru: 'ДЖ' }, { arm: 'Ժ ժ', ru: 'Ж' }],
+        finalMap: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'о': 'ո', 'к': 'կ', 'п': 'պ', 'л': 'լ', 'б': 'բ', 'г': 'գ', 'д': 'դ', 'з': 'զ', 'в': 'վ', 'х': 'հ', 'й': 'յ', 'ш': 'շ', 'ж': 'ժ', 'ч': 'չ', 'Չ': 'Չ' },
+        storyTitle: 'Мини-рассказ: На даче', storyRaw: 'Вечером на даче заварили свежий чай. Ключ от почты лежал на столе уже целый час.'
+      },
+      {
+        id: 'l13', badge: 'խղ', title: 'Урок алфавита 13', subtitle: 'Буквы Խ խ и Ղ ղ',
+        stages: [
+          { letter: { char: 'Խ խ', upper: 'Խ', lower: 'խ', soundLabel: 'Х (твёрдый)', hint: 'Твёрдый звук «Х», как в слове «хлеб»', speak: 'ха' }, map: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'о': 'ո', 'к': 'կ', 'п': 'պ', 'л': 'լ', 'б': 'բ', 'г': 'գ', 'д': 'դ', 'з': 'զ', 'в': 'վ', 'й': 'յ', 'ш': 'շ', 'ж': 'ժ', 'ч': 'չ', 'х': 'խ', 'Х': 'Խ' }, words: ['хлеб', 'холод', 'вход'] },
+          { letter: { char: 'Ղ ղ', upper: 'Ղ', lower: 'ղ', soundLabel: 'ГХ (гортанный)', hint: 'Гортанный звук «ГХ» (как французское картавое Р)', speak: 'гха' }, map: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'о': 'ո', 'к': 'կ', 'п': 'պ', 'л': 'լ', 'б': 'բ', 'г': 'գ', 'д': 'դ', 'з': 'զ', 'в': 'վ', 'й': 'յ', 'ш': 'շ', 'ж': 'ժ', 'ч': 'չ', 'х': 'խ', 'Х': 'Խ' }, words: ['отдых', 'запах', 'успех'] }
+        ],
+        audioQuizzes: [{ target: 'Խ խ', speak: 'ха', options: ['Խ խ', 'Ղ ղ', 'Չ չ', 'Ջ ջ'] }, { target: 'Ղ ղ', speak: 'гха', options: ['Խ խ', 'Ղ ղ', 'Չ չ', 'Ջ ջ'] }],
+        matchPairs: [{ arm: 'Խ խ', ru: 'Х (твёрдый)' }, { arm: 'Ղ ղ', ru: 'ГХ (гортанный)' }, { arm: 'Չ չ', ru: 'Ч' }],
+        finalMap: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'о': 'ո', 'к': 'կ', 'п': 'պ', 'л': 'լ', 'б': 'բ', 'г': 'գ', 'д': 'դ', 'з': 'զ', 'в': 'վ', 'й': 'յ', 'ш': 'շ', 'ж': 'ժ', 'ч': 'չ', 'х': 'խ', 'Х': 'Խ' },
+        storyTitle: 'Мини-рассказ: Успех', storyRaw: 'У входа в пекарню стоял чудесный запах свежего хлеба. После холода на улице такой отдых был настоящим успехом.'
+      },
+      {
+        id: 'l14', badge: 'ցծ', title: 'Урок алфавита 14', subtitle: 'Буквы Ց ց и Ծ ծ',
+        stages: [
+          { letter: { char: 'Ց ց', upper: 'Ց', lower: 'ց', soundLabel: 'Ц (с выдохом)', hint: 'Звук «Ц», как в слове «центр»', speak: 'ца' }, map: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'о': 'ո', 'к': 'կ', 'п': 'պ', 'л': 'լ', 'б': 'բ', 'г': 'գ', 'д': 'դ', 'з': 'զ', 'в': 'վ', 'й': 'յ', 'ш': 'շ', 'ж': 'ժ', 'ч': 'չ', 'х': 'խ', 'ц': 'ց', 'Ц': 'Ց' }, words: ['центр', 'цена', 'цирк'] },
+          { letter: { char: 'Ծ ծ', upper: 'Ծ', lower: 'ծ', soundLabel: 'Тс (звонкое Ц)', hint: 'Мягкий твёрдый звук «Ц / Тс» (как в слове «царь»)', speak: 'тса' }, map: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'о': 'ո', 'к': 'կ', 'п': 'պ', 'л': 'լ', 'б': 'բ', 'г': 'գ', 'д': 'դ', 'з': 'զ', 'в': 'վ', 'й': 'յ', 'ш': 'շ', 'ж': 'ժ', 'ч': 'չ', 'х': 'խ', 'ц': 'ց', 'Ц': 'Ց' }, words: ['танец', 'конец', 'дворец'] }
+        ],
+        audioQuizzes: [{ target: 'Ց ց', speak: 'ца', options: ['Ց ց', 'Ծ ծ', 'Խ խ', 'Ղ ղ'] }, { target: 'Ծ ծ', speak: 'тса', options: ['Ց ց', 'Ծ ծ', 'Խ խ', 'Ղ ղ'] }],
+        matchPairs: [{ arm: 'Ց ց', ru: 'Ц' }, { arm: 'Ծ ծ', ru: 'Тс' }, { arm: 'Խ խ', ru: 'Х' }],
+        finalMap: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'о': 'ո', 'к': 'կ', 'п': 'պ', 'л': 'լ', 'б': 'բ', 'г': 'գ', 'д': 'դ', 'з': 'զ', 'в': 'վ', 'й': 'յ', 'ш': 'շ', 'ж': 'ժ', 'ч': 'չ', 'х': 'խ', 'ц': 'ց', 'Ц': 'Ց' },
+        storyTitle: 'Мини-рассказ: В центре', storyRaw: 'В самом центре города стоял большой дворец и цирк. Цена билета была невысокой, а в конце вечера начался танец.'
+      },
+      {
+        id: 'l15', badge: 'ձճ', title: 'Урок алфавита 15', subtitle: 'Буквы Ձ ձ и Ճ ճ',
+        stages: [
+          { letter: { char: 'Ձ ձ', upper: 'Ձ', lower: 'ձ', soundLabel: 'ДЗ', hint: 'Звонкий звук «ДЗ» (как в слове «дзен»)', speak: 'дза' }, map: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'о': 'ո', 'к': 'կ', 'п': 'պ', 'л': 'լ', 'б': 'բ', 'г': 'գ', 'д': 'դ', 'з': 'զ', 'в': 'վ', 'й': 'յ', 'ш': 'շ', 'ж': 'ժ', 'ч': 'չ', 'х': 'խ', 'ц': 'ց' }, words: ['звонок', 'звук', 'воздух'] },
+          { letter: { char: 'Ճ ճ', upper: 'Ճ', lower: 'ճ', soundLabel: 'Тш (твёрдое Ч)', hint: 'Твёрдый звук «Ч» (как «тш»)', speak: 'ча' }, map: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'о': 'ո', 'к': 'կ', 'п': 'պ', 'л': 'լ', 'б': 'բ', 'г': 'գ', 'д': 'դ', 'з': 'զ', 'в': 'վ', 'й': 'յ', 'ш': 'շ', 'ж': 'ժ', 'ч': 'չ', 'х': 'խ', 'ц': 'ց' }, words: ['ручка', 'точка', 'чашка'] }
+        ],
+        audioQuizzes: [{ target: 'Ձ ձ', speak: 'дза', options: ['Ձ ձ', 'Ճ ճ', 'Ց ց', 'Ծ ծ'] }, { target: 'Ճ ճ', speak: 'ча', options: ['Ձ ձ', 'Ճ ճ', 'Ց ց', 'Ծ ծ'] }],
+        matchPairs: [{ arm: 'Ձ ձ', ru: 'ДЗ' }, { arm: 'Ճ ճ', ru: 'Тш (Ч)' }, { arm: 'Ց ց', ru: 'Ц' }],
+        finalMap: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'о': 'ո', 'к': 'կ', 'п': 'պ', 'л': 'լ', 'б': 'բ', 'г': 'գ', 'д': 'դ', 'з': 'զ', 'в': 'վ', 'й': 'յ', 'ш': 'շ', 'ж': 'ժ', 'ч': 'չ', 'х': 'խ', 'ц': 'ց' },
+        storyTitle: 'Мини-рассказ: Звонок', storyRaw: 'Раздался громкий звук звонка. На столе стояла чашка чая и лежала синяя ручка.'
+      },
+      {
+        id: 'l16', badge: 'թփք', title: 'Урок алфавита 16', subtitle: 'Придыхательные Թ թ, Փ փ, Ք ք',
+        stages: [
+          { letter: { char: 'Թ թ', upper: 'Թ', lower: 'թ', soundLabel: 'Т (с выдохом)', hint: 'Звук «Т» с лёгким выдохом (как английское T в словах tea, top)', speak: 'та' }, map: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'թ', 'о': 'ո', 'к': 'կ', 'п': 'պ', 'л': 'լ', 'б': 'բ', 'г': 'գ', 'д': 'դ', 'з': 'զ', 'в': 'վ', 'й': 'յ', 'ш': 'շ', 'ж': 'ժ', 'ч': 'չ', 'х': 'խ', 'ц': 'ց' }, words: ['тема', 'театр', 'тропа'] },
+          { letter: { char: 'Փ փ', upper: 'Փ', lower: 'փ', soundLabel: 'П (с выдохом)', hint: 'Звук «П» с выдохом (как английское P в словах pen, park)', speak: 'па' }, map: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'թ', 'о': 'ո', 'к': 'կ', 'п': 'փ', 'л': 'լ', 'б': 'բ', 'г': 'գ', 'д': 'դ', 'з': 'զ', 'в': 'վ', 'й': 'յ', 'ш': 'շ', 'ж': 'ժ', 'ч': 'չ', 'х': 'խ', 'ц': 'ց' }, words: ['поезд', 'поле', 'план'] },
+          { letter: { char: 'Ք ք', upper: 'Ք', lower: 'ք', soundLabel: 'К (с выдохом)', hint: 'Звук «К» с выдохом (как английское K в словах king, key)', speak: 'ка' }, map: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'թ', 'о': 'ո', 'к': 'ք', 'п': 'փ', 'л': 'լ', 'б': 'բ', 'г': 'գ', 'д': 'դ', 'з': 'զ', 'в': 'վ', 'й': 'յ', 'ш': 'շ', 'ж': 'ժ', 'ч': 'չ', 'х': 'խ', 'ц': 'ց' }, words: ['книга', 'камень', 'клуб'] }
+        ],
+        audioQuizzes: [{ target: 'Թ թ', speak: 'та', options: ['Թ թ', 'Փ փ', 'Ք ք', 'Տ տ'] }, { target: 'Ք ք', speak: 'ка', options: ['Թ թ', 'Փ փ', 'Ք ք', 'Կ կ'] }],
+        matchPairs: [{ arm: 'Թ թ', ru: 'Т (выдох)' }, { arm: 'Փ փ', ru: 'П (выдох)' }, { arm: 'Ք ք', ru: 'К (выдох)' }],
+        finalMap: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'թ', 'о': 'ո', 'к': 'ք', 'п': 'փ', 'л': 'լ', 'б': 'բ', 'г': 'գ', 'д': 'դ', 'з': 'զ', 'в': 'վ', 'й': 'յ', 'ш': 'շ', 'ж': 'ժ', 'ч': 'չ', 'х': 'խ', 'ц': 'ց' },
+        storyTitle: 'Мини-рассказ: Театр', storyRaw: 'Поезд быстро мчался мимо поля. В театре сегодня была новая тема, а на скамейке лежала интересная книга.'
+      },
+      {
+        id: 'l17', badge: 'էը', title: 'Урок алфавита 17', subtitle: 'Буквы Է է и Ը ը',
+        stages: [
+          { letter: { char: 'Է է', upper: 'Է', lower: 'է', soundLabel: 'Э', hint: 'Чистый звук «Э», как в слове «экран»', speak: 'ээ' }, map: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'о': 'ո', 'к': 'կ', 'п': 'պ', 'л': 'լ', 'б': 'բ', 'г': 'գ', 'д': 'դ', 'з': 'զ', 'в': 'վ', 'й': 'յ', 'ш': 'շ', 'ж': 'ժ', 'ч': 'չ', 'х': 'խ', 'ц': 'ց', 'э': 'է', 'Э': 'Է' }, words: ['экран', 'этаж', 'эхо'] },
+          { letter: { char: 'Ը ը', upper: 'Ը', lower: 'ը', soundLabel: 'Ы (нейтральный)', hint: 'Краткий нейтральный звук между «Ы» и «Э»', speak: 'ы' }, map: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'о': 'ո', 'к': 'կ', 'п': 'պ', 'л': 'լ', 'б': 'բ', 'г': 'գ', 'д': 'դ', 'з': 'զ', 'в': 'վ', 'й': 'յ', 'ш': 'շ', 'ж': 'ժ', 'ч': 'չ', 'х': 'խ', 'ц': 'ց', 'э': 'է', 'Э': 'Է', 'ы': 'ը', 'Ы': 'Ը' }, words: ['сын', 'дым', 'рынок'] }
+        ],
+        audioQuizzes: [{ target: 'Է է', speak: 'ээ', options: ['Է է', 'Ը ը', 'Ե ե', 'Ի ի'] }, { target: 'Ը ը', speak: 'ы', options: ['Է է', 'Ը ը', 'Ե ե', 'Ի ի'] }],
+        matchPairs: [{ arm: 'Է է', ru: 'Э' }, { arm: 'Ը ը', ru: 'Ы' }, { arm: 'Ե ե', ru: 'Е' }],
+        finalMap: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'о': 'ո', 'к': 'կ', 'п': 'պ', 'л': 'լ', 'б': 'բ', 'г': 'գ', 'д': 'դ', 'з': 'զ', 'в': 'վ', 'й': 'յ', 'ш': 'շ', 'ж': 'ժ', 'ч': 'չ', 'х': 'խ', 'ц': 'ց', 'э': 'է', 'Э': 'Է', 'ы': 'ը', 'Ы': 'Ը' },
+        storyTitle: 'Мини-рассказ: Рынок', storyRaw: 'Сын поднялся на второй этаж, где висел большой экран. С рынка доносился шум и лёгкий дым от костра.'
+      },
+      {
+        id: 'l18', badge: 'ռօ', title: 'Урок алфавита 18', subtitle: 'Буквы Ռ ռ и Օ օ',
+        stages: [
+          { letter: { char: 'Ռ ռ', upper: 'Ռ', lower: 'ռ', soundLabel: 'РР (раскатистое)', hint: 'Раскатистый звук «РР», как в слове «радио»', speak: 'рра' }, map: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ռ', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'о': 'ո', 'к': 'կ', 'п': 'պ', 'л': 'լ', 'б': 'բ', 'г': 'գ', 'д': 'դ', 'з': 'զ', 'в': 'վ', 'й': 'յ', 'ш': 'շ', 'ж': 'ժ', 'ч': 'չ', 'х': 'խ', 'ц': 'ց', 'э': 'է', 'ы': 'ը' }, words: ['радио', 'робот', 'рыба'] },
+          { letter: { char: 'Օ օ', upper: 'Օ', lower: 'օ', soundLabel: 'О (в начале слова)', hint: 'Звук «О» — пишется в самом начале слова (как «опера»)', speak: 'оо' }, map: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ռ', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'о': 'օ', 'к': 'կ', 'п': 'պ', 'л': 'լ', 'б': 'բ', 'г': 'գ', 'д': 'դ', 'з': 'զ', 'в': 'վ', 'й': 'յ', 'ш': 'շ', 'ж': 'ժ', 'ч': 'չ', 'х': 'խ', 'ц': 'ց', 'э': 'է', 'ы': 'ը' }, words: ['опера', 'остров', 'облако'] }
+        ],
+        audioQuizzes: [{ target: 'Ռ ռ', speak: 'рра', options: ['Ռ ռ', 'Օ օ', 'Ր ր', 'Ո ո'] }, { target: 'Օ օ', speak: 'оо', options: ['Ռ ռ', 'Օ օ', 'Ր ր', 'Ո ո'] }],
+        matchPairs: [{ arm: 'Ռ ռ', ru: 'РР' }, { arm: 'Օ օ', ru: 'О' }, { arm: 'Ր ր', ru: 'Р (мягкое)' }],
+        finalMap: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ռ', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'о': 'օ', 'к': 'կ', 'п': 'պ', 'л': 'լ', 'б': 'բ', 'г': 'գ', 'д': 'դ', 'з': 'զ', 'в': 'վ', 'й': 'յ', 'ш': 'շ', 'ж': 'ժ', 'ч': 'չ', 'х': 'խ', 'ц': 'ց', 'э': 'է', 'ы': 'ը' },
+        storyTitle: 'Мини-рассказ: Остров', storyRaw: 'Над островом плыло белое облако. По радио играла красивая опера, а в воде плавала рыба.'
+      },
+      {
+        id: 'l19', badge: 'ֆև', title: 'Урок алфавита 19', subtitle: 'Буквы Ֆ ֆ и և (Финал!)',
+        stages: [
+          { letter: { char: 'Ֆ ֆ', upper: 'Ֆ', lower: 'ֆ', soundLabel: 'Ф', hint: 'Звук «Ф», как в слове «флаг»', speak: 'фа' }, map: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'о': 'ո', 'к': 'կ', 'п': 'պ', 'л': 'լ', 'б': 'բ', 'г': 'գ', 'д': 'դ', 'з': 'զ', 'в': 'վ', 'й': 'յ', 'ш': 'շ', 'ж': 'ժ', 'ч': 'չ', 'х': 'խ', 'ц': 'ց', 'э': 'է', 'ы': 'ը', 'ф': 'ֆ', 'Ф': 'Ֆ' }, words: ['флаг', 'фото', 'кофе'] },
+          { letter: { char: 'և', upper: 'Եվ', lower: 'և', soundLabel: 'ЕВ', hint: 'Слитная буква «ЕВ» (как в слове «Ереван» — Երևան)', speak: 'ев' }, map: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'о': 'ո', 'к': 'կ', 'п': 'պ', 'л': 'լ', 'б': 'բ', 'г': 'գ', 'д': 'դ', 'з': 'զ', 'в': 'վ', 'й': 'յ', 'ш': 'շ', 'ж': 'ժ', 'ч': 'չ', 'х': 'խ', 'ц': 'ց', 'э': 'է', 'ы': 'ը', 'ф': 'ֆ', 'Ф': 'Ֆ' }, words: ['форма', 'фонтан', 'финиш'] }
+        ],
+        audioQuizzes: [{ target: 'Ֆ ֆ', speak: 'фа', options: ['Ֆ ֆ', 'և', 'Փ փ', 'Պ պ'] }, { target: 'և', speak: 'ев', options: ['Ֆ ֆ', 'և', 'Ե ե', 'Վ վ'] }],
+        matchPairs: [{ arm: 'Ֆ ֆ', ru: 'Ф' }, { arm: 'և', ru: 'ЕВ' }, { arm: 'Փ փ', ru: 'П (выдох)' }],
+        finalMap: { 'а': 'ա', 'н': 'ն', 'е': 'ե', 'р': 'ր', 'и': 'ի', 'м': 'մ', 'у': 'ու', 'с': 'ս', 'т': 'տ', 'о': 'ո', 'к': 'կ', 'п': 'պ', 'л': 'լ', 'б': 'բ', 'г': 'գ', 'д': 'դ', 'з': 'զ', 'в': 'վ', 'й': 'յ', 'ш': 'շ', 'ж': 'ժ', 'ч': 'չ', 'х': 'խ', 'ц': 'ց', 'э': 'է', 'ы': 'ը', 'ф': 'ֆ', 'Ф': 'Ֆ' },
+        storyTitle: 'Финальный рассказ: Поздравляем!', storyRaw: 'Весь армянский алфавит пройден! На площади у фонтана пили вкусный кофе, делали фото на память и радовались финишу курса.'
+      }
+    ];
+
+
+    let progress = JSON.parse(localStorage.getItem('arm_progress') || '{}');
+    function saveProgress(id, pct) {
+      progress[id] = Math.max(progress[id] || 0, pct);
+      localStorage.setItem('arm_progress', JSON.stringify(progress));
+    }
+
+    function renderLessons() {
+      const container = document.getElementById('tab-alphabet');
+      container.innerHTML = '';
+      LESSONS.forEach(lesson => {
+        const pct = progress[lesson.id] || 0;
+        const item = document.createElement('div');
+        item.className = 'lesson-item';
+        item.onclick = () => startLesson(lesson);
+        item.innerHTML = `<div class="lesson-left"><div class="letter-badge">${lesson.badge}</div><div><div class="lesson-title">${lesson.title}</div><div class="lesson-sub">${lesson.subtitle}</div></div></div><div class="lesson-right"><span style="color:#9e9e9e;font-size:18px;">›</span><span class="progress-pill ${pct === 100 ? 'done' : ''}">${pct}%</span></div>`;
+        container.appendChild(item);
+      });
+    }
+
+    function switchTab(tabName, btn) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-alphabet').style.display = tabName === 'alphabet' ? 'flex' : 'none';
+      document.getElementById('tab-reading').style.display = tabName === 'reading' ? 'block' : 'none';
+      document.getElementById('tab-grammar').style.display = tabName === 'grammar' ? 'block' : 'none';
+    }
+
+    function playLetterSound(syllable) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(syllable);
+      const ru = window.speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().includes('ru'));
+      if (ru) u.voice = ru;
+      u.lang = 'ru-RU';
+      u.rate = 0.85;
+      window.speechSynthesis.speak(u);
+    }
+
+    let currentSteps = [], currentStepIdx = 0, activeLessonId = null;
+
+    function startLesson(lesson) {
+      activeLessonId = lesson.id;
+      currentSteps = [];
+      lesson.stages.forEach(st => {
+        currentSteps.push({ type: 'intro', data: st.letter });
+        currentSteps.push({ type: 'trace', data: st.letter });
+        currentSteps.push({ type: 'find', data: st.letter });
+        st.words.forEach(w => currentSteps.push({ type: 'typeword', data: { raw: w, hybrid: makeHybrid(w, st.map) } }));
+      });
+      if (lesson.audioQuizzes) {
+        lesson.audioQuizzes.forEach(aq => currentSteps.push({ type: 'audioquiz', data: aq }));
+      }
+      if (lesson.matchPairs) currentSteps.push({ type: 'match', data: lesson.matchPairs });
+      if (lesson.storyRaw) currentSteps.push({ type: 'story', data: { title: lesson.storyTitle, html: makeHybrid(lesson.storyRaw, lesson.finalMap) } });
+      currentStepIdx = 0;
+      document.getElementById('home-screen').classList.remove('active');
+      document.getElementById('lesson-screen').classList.add('active');
+      renderStep();
+    }
+
+    function startGlobalQuiz() {
+      activeLessonId = null;
+      const allWords = LESSONS.flatMap(l => l.stages.flatMap(st => st.words.map(w => ({ type: 'typeword', data: { raw: w, hybrid: makeHybrid(w, st.map) } }))));
+      currentSteps = allWords.sort(() => 0.5 - Math.random()).slice(0, 6);
+      currentStepIdx = 0;
+      document.getElementById('home-screen').classList.remove('active');
+      document.getElementById('lesson-screen').classList.add('active');
+      renderStep();
+    }
+    function renderStep() {
+      document.getElementById('lesson-progress').style.width = Math.round((currentStepIdx / currentSteps.length) * 100) + '%';
+      const content = document.getElementById('lesson-content');
+      if (currentStepIdx >= currentSteps.length) {
+        if (activeLessonId) saveProgress(activeLessonId, 100);
+        document.getElementById('lesson-progress').style.width = '100%';
+        content.innerHTML = `<div class="center-box" style="margin-top:40px;"><div style="font-size:60px;">🎉</div><h2 style="margin-top:16px;">Урок пройден!</h2></div><button class="primary-btn" onclick="goHome()">Вернуться к урокам</button>`;
+        return;
+      }
+      const step = currentSteps[currentStepIdx];
+      if (step.type === 'intro') {
+        const l = step.data;
+        playLetterSound(l.speak);
+        content.innerHTML = `<div class="center-box"><div class="big-armenian">${l.char}</div><div class="sound-hint">${l.hint}</div><button class="play-circle" onclick="playLetterSound('${l.speak}')">▶</button></div><button class="primary-btn" onclick="nextStep()">Дальше</button>`;
+      } else if (step.type === 'trace') {
+        const l = step.data;
+        content.innerHTML = `<div class="step-title">Дорисуй буквы до конца, звук «${l.soundLabel}»</div><div class="canvas-wrap"><canvas id="trace-canvas" class="trace-pad" width="300" height="320"></canvas></div><button id="trace-next" class="primary-btn" disabled onclick="nextStep()">Дальше</button>`;
+        initTraceCanvas(l.upper, l.lower);
+      } else if (step.type === 'find') {
+        const l = step.data;
+        content.innerHTML = `<div class="step-title">Выбери букву для звука</div><div class="target-sound-big">${l.soundLabel}</div><div class="alphabet-grid">${FULL_ALPHABET.map(p => `<button class="alpha-btn" onclick="checkAlpha(this, '${p}', '${l.char}')">${p}</button>`).join('')}</div>`;
+      } else if (step.type === 'typeword') {
+        const w = step.data;
+        content.innerHTML = `<div class="step-title">Собери слово на русском</div><div class="quiz-word">${w.hybrid}</div><input id="word-input" class="text-input" type="text" placeholder="Введи слово" autocomplete="off" /><div id="word-feedback" style="text-align:center;min-height:24px;font-weight:600;"></div><button class="primary-btn" onclick="checkTypedWord('${w.raw}')">Проверить</button>`;
+        setTimeout(() => document.getElementById('word-input')?.focus(), 100);
+      } else if (step.type === 'audioquiz') {
+        const q = step.data;
+        playLetterSound(q.speak);
+        content.innerHTML = `<div class="step-title">К какой букве относится звук?</div><div class="center-box"><button class="play-circle" onclick="playLetterSound('${q.speak}')">▶</button></div><div class="grid-2x2">${q.options.map(o => `<button class="choice-btn" onclick="checkAudioChoice(this, '${o}', '${q.target}')">${o}</button>`).join('')}</div>`;
+      } else if (step.type === 'match') {
+        renderMatchStep(step.data, content);
+      } else if (step.type === 'story') {
+        content.innerHTML = `<div class="step-title">${step.data.title}</div><div class="story-card"><div class="story-text">${step.data.html}</div></div><button class="primary-btn" onclick="nextStep()">Я прочитал рассказ ✓</button>`;
+      }
+    }
+
+    function initTraceCanvas(upper, lower) {
+      const canvas = document.getElementById('trace-canvas'), ctx = canvas.getContext('2d');
+      let drawn = 0, drawing = false;
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.font = 'bold 135px sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#2d2d2d';
+      ctx.fillText(upper, 150, 95); ctx.fillText(lower, 150, 235);
+      ctx.setLineDash([4, 5]); ctx.lineWidth = 2; ctx.strokeStyle = '#6b7280';
+      ctx.strokeText(upper, 150, 95); ctx.strokeText(lower, 150, 235);
+      ctx.setLineDash([]);
+      const getPos = e => { const r = canvas.getBoundingClientRect(), t = e.touches ? e.touches[0] : e; return { x: t.clientX - r.left, y: t.clientY - r.top }; };
+      const start = e => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
+      const move = e => {
+        if (!drawing) return; e.preventDefault(); const p = getPos(e);
+        ctx.globalCompositeOperation = 'source-atop';
+        ctx.lineWidth = 28; ctx.lineCap = 'round'; ctx.strokeStyle = '#f59e0b';
+        ctx.lineTo(p.x, p.y); ctx.stroke();
+        if (++drawn > 35) document.getElementById('trace-next').disabled = false;
+      };
+      canvas.addEventListener('mousedown', start); canvas.addEventListener('mousemove', move); window.addEventListener('mouseup', () => drawing = false);
+      canvas.addEventListener('touchstart', start, { passive: false }); canvas.addEventListener('touchmove', move, { passive: false }); canvas.addEventListener('touchend', () => drawing = false);
+    }
+
+    function checkAlpha(btn, sel, target) {
+      if (sel === target) { document.querySelectorAll('.alpha-btn').forEach(b => b.disabled = true); btn.classList.add('correct'); setTimeout(nextStep, 600); }
+      else { btn.classList.add('wrong'); setTimeout(() => btn.classList.remove('wrong'), 500); }
+    }
+
+    function checkTypedWord(correct) {
+      const inp = document.getElementById('word-input'), fb = document.getElementById('word-feedback');
+      if (inp.value.trim().toLowerCase() === correct.toLowerCase()) {
+        inp.classList.add('correct'); fb.style.color = '#4ade80'; fb.textContent = 'Верно! ✓'; setTimeout(nextStep, 700);
+      } else {
+        inp.classList.add('wrong'); fb.style.color = '#f87171'; fb.textContent = `Правильно: ${correct}`;
+        setTimeout(() => inp.classList.remove('wrong'), 1200);
+      }
+    }
+
+    function checkAudioChoice(btn, sel, target) {
+      document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+      if (sel === target) { btn.classList.add('correct'); setTimeout(nextStep, 650); }
+      else { btn.classList.add('wrong'); document.querySelectorAll('.choice-btn').forEach(b => { if (b.textContent === target) b.classList.add('correct'); }); setTimeout(nextStep, 1200); }
+    }
+
+    let selArm = null, selRu = null, matchedCount = 0;
+    function renderMatchStep(pairs, container) {
+      selArm = null; selRu = null; matchedCount = 0;
+      const arms = [...pairs].sort(() => 0.5 - Math.random()), rus = [...pairs].sort(() => 0.5 - Math.random());
+      let html = '';
+      for (let i = 0; i < pairs.length; i++) {
+        html += `<button class="choice-btn arm-pair" data-val="${arms[i].arm}" onclick="selectMatch(this,'arm',${pairs.length})">${arms[i].arm}</button><button class="choice-btn ru-pair" data-val="${rus[i].arm}" onclick="selectMatch(this,'ru',${pairs.length})">${rus[i].ru}</button>`;
+      }
+      container.innerHTML = `<div class="step-title">Соедини букву и звук</div><div class="match-grid">${html}</div>`;
+    }
+
+    function selectMatch(btn, side, total) {
+      if (btn.classList.contains('correct')) return;
+      document.querySelectorAll(`.${side}-pair`).forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      if (side === 'arm') selArm = btn; else selRu = btn;
+      if (selArm && selRu) {
+        if (selArm.dataset.val === selRu.dataset.val) {
+          selArm.classList.remove('selected'); selRu.classList.remove('selected');
+          selArm.classList.add('correct'); selRu.classList.add('correct');
+          selArm.textContent += ' ✓'; selRu.textContent += ' ✓';
+          selArm = null; selRu = null;
+          if (++matchedCount === total) setTimeout(nextStep, 700);
+        } else {
+          const a = selArm, r = selRu; a.classList.add('wrong'); r.classList.add('wrong'); selArm = null; selRu = null;
+          setTimeout(() => { a.classList.remove('wrong', 'selected'); r.classList.remove('wrong', 'selected'); }, 500);
+        }
+      }
+    }
+
+    function nextStep() {
+      currentStepIdx++;
+      if (activeLessonId) saveProgress(activeLessonId, Math.round((currentStepIdx / currentSteps.length) * 100));
+      renderStep();
+    }
+
+    function goHome() {
+      document.getElementById('lesson-screen').classList.remove('active');
+      document.getElementById('home-screen').classList.add('active');
+      renderLessons();
+    }
+
+    renderLessons();
+  </script>
+</body>
+</html>
