@@ -365,16 +365,16 @@
       document.getElementById('tab-grammar').style.display = tabName === 'grammar' ? 'block' : 'none';
     }
 
+        let currentAudio = null;
     function playLetterSound(syllable) {
-      if (!('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(syllable);
-      const ru = window.speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().includes('ru'));
-      if (ru) u.voice = ru;
-      u.lang = 'ru-RU';
-      u.rate = 0.85;
-      window.speechSynthesis.speak(u);
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio = null;
+      }
+      currentAudio = new Audio(encodeURIComponent(syllable) + '.mp3');
+      currentAudio.play().catch(() => {});
     }
+
 
     let currentSteps = [], currentStepIdx = 0, activeLessonId = null;
 
